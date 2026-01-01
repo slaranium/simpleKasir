@@ -1,0 +1,23 @@
+# Dependency (Wajib skip biar gak berat)
+node_modules/
+
+# Next.js build
+.next/
+out/
+build/
+dist/
+
+# Environment variables (RAHASIA!)
+.env
+.env.local
+
+# Database (Opsional, biar DB lokal gak ketimpa orang lain)
+*.db
+*.db-journal
+prisma/dev.db
+
+# Logs & System
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store

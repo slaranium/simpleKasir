@@ -1,0 +1,61 @@
+// server/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id         Int      @id @default(autoincrement())
+  name       String
+  size       String?  // <--- TAMBAHAN BARU (Opsional, String)
+  price      Int
+  stock      Int
+  image      String?  @db.Text
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  categoryId Int?
+  category   Category? @relation(fields: [categoryId], references: [id])
+
+  // /// BARU: Relasi agar bisa dilacak di transaksi
+  transactionItems TransactionItem[] 
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  products  Product[]
+}
+
+model Transaction {
+  id        Int      @id @default(autoincrement())
+  total     Int
+  createdAt DateTime @default(now())
+  items     TransactionItem[]
+}
+
+model TransactionItem {
+  id            Int         @id @default(autoincrement())
+  
+  transactionId Int
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  
+  productId     Int
+  // /// BARU: Ini jembatan ke tabel Product agar namanya bisa diambil
+  product       Product     @relation(fields: [productId], references: [id])
+  
+  qty           Int
+  subtotal      Int
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  username String @unique
+  password String
+  role     String @default("admin") // admin atau cashier
+}
